@@ -38,28 +38,28 @@ calcPosteriorLEmean <- function(LEsmoothed, MOI = NULL, probs = c(0.025, 0.975))
   return(out[])
 }
 
-# Difference of mean e0 between two sets of (MOI, YEAR), computed within draws
+# Difference of mean e0 between two sets of (MOI, YEAR), computed within draws.
+# Each set is averaged with equal weight per township (unweighted mean); a set
+# with a single township reduces to that township's e0.
 posteriorDiff <- function(LEsmoothed,
                           specA, specB,
-                          agg    = c("mean", "none"),
                           label  = "contrast",
                           probs  = c(0.025, 0.975)){
-  agg <- match.arg(agg)
   dt  <- as.data.table(LEsmoothed)
 
   specA <- as.data.table(specA)[, .(MOI, YEAR)]
   specB <- as.data.table(specB)[, .(MOI, YEAR)]
 
   pull <- function(spec){
-    spec   <- unique(spec)
-    n_unit <- nrow(spec)
-    sub    <- merge(dt, spec, by = c("MOI", "YEAR"))
-    agg    <- sub[, .(ex = mean(ex, na.rm = T), n_obs = .N), keyby = .(CHAIN, DRAW, SEX)]
-    n_drop <- agg[n_obs < n_unit, .N]
+    spec     <- unique(spec)
+    n_unit   <- nrow(spec)
+    sub      <- merge(dt, spec, by = c("MOI", "YEAR"))
+    per_draw <- sub[, .(ex = mean(ex, na.rm = T), n_obs = .N), keyby = .(CHAIN, DRAW, SEX)]
+    n_drop   <- per_draw[n_obs < n_unit, .N]
     if(n_drop > 0L)
       message(sprintf("  [%s] %d / %d draws exclude (%.2f%%) from draws",
-                      label, n_drop, nrow(agg), 100 * n_drop / nrow(agg)))
-    agg[n_obs == n_unit][, n_obs := NULL][]
+                      label, n_drop, nrow(per_draw), 100 * n_drop / nrow(per_draw)))
+    per_draw[n_obs == n_unit][, n_obs := NULL][]
   }
 
   A <- pull(specA); setnames(A, "ex", "exA")
@@ -92,7 +92,7 @@ gapExtremeTownships <- function(LEsmoothed, LEmean, year, sex, ...){
                   sex, year, hi$MOI, m[which.max(e0_mean), e0_mean],
                   lo$MOI, m[which.min(e0_mean), e0_mean]))
   posteriorDiff(LEsmoothed[SEX == sex], hi, lo,
-                agg = "none", label = paste0("extreme_gap_", year), ...)
+                label = paste0("extreme_gap_", year), ...)
 }
 
 # Urban (cluster 1-3) vs rural (cluster 6-8) townships, unweighted mean
@@ -101,7 +101,7 @@ gapUrbanRural <- function(LEsmoothed, Urbanicity, year, sex, ...){
   urban <- u[Urbanicity_AST2023 %in% 1: 3, .(MOI)][, YEAR := year]
   rural <- u[Urbanicity_AST2023 %in% 6: 8, .(MOI)][, YEAR := year]
   posteriorDiff(LEsmoothed[SEX == sex], urban, rural,
-                agg = "mean", label = paste0("urban_rural_", year), ...)
+                label = paste0("urban_rural_", year), ...)
 }
 
 # Change of the township-average e0 between two years
@@ -110,7 +110,7 @@ changeOverTime <- function(LEsmoothed, moi_set, sex, year1 = 2000, year2 = 2021,
   A <- copy(moi_set)[, YEAR := year2]
   B <- copy(moi_set)[, YEAR := year1]
   posteriorDiff(LEsmoothed[SEX == sex], A, B,
-                agg = "mean", label = paste0("change_", year1, "_", year2), ...)
+                label = paste0("change_", year1, "_", year2), ...)
 }
 
 # Change of e0 between two years for every township

@@ -71,16 +71,18 @@ LEsmoothed_PPmean <- fread("output/LEsmoothed_PPmean.csv") %>% left_join(MOI, by
 ########################
 ### Top / bottom 10% ###
 ########################
-# Rank townships by e0 in each year; keep townships that stay in the same
-# group in 2000 and 2021
+# Rank townships by e0 in each year. Each subgroup is the union of the top
+# (or bottom) 10% in 2000 and 2021; townships that are in the top group in one
+# year and the bottom group in the other are dropped (see MOIsubgroup below).
 calcTopBottom <- function(data, year, sex, percent){
+  n_moi <- length(unique(data$MOI))
   data1 <- data %>% filter(SEX == sex & agp == 0) %>%
     filter(YEAR %in% year) %>%
     group_by(YEAR) %>%
     mutate(rank = rank(ex, ties.method = "average")) %>%
     ungroup() %>%
-    mutate(subgroup = case_when(rank > length(unique(data$MOI)) - ceiling(length(unique(data$MOI)) * percent) ~ "top",
-                                rank <= ceiling(358 * percent) ~ "bottom",
+    mutate(subgroup = case_when(rank > n_moi - ceiling(n_moi * percent) ~ "top",
+                                rank <= ceiling(n_moi * percent) ~ "bottom",
                                 T ~ "normal")) %>% select(MOI, subgroup) %>%
     filter(! subgroup == "normal") %>%
     unique() %>%

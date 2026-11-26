@@ -43,17 +43,6 @@ MortStand <- DeathCount %>% left_join(StandPop, by = "AGP") %>%
   aggregate(MP ~ MOI + YEAR + SEX, FUN = sum) %>%
   rename(MORT_STAND = MP)
 
-# Age-standardized mortality (National)
-MortStand_nat <- DeathCount %>%
-  group_by(YEAR, SEX, AGP) %>%
-  summarise(COUNT = sum(COUNT),
-            POP = sum(POP)) %>%
-  mutate(MORT = COUNT / POP) %>%
-  left_join(StandPop, by = "AGP") %>%
-  mutate(MP = MORT * Percent * 100000) %>%
-  aggregate(MP ~ YEAR + SEX, FUN = sum) %>%
-  rename(MORT_STAND = MP)
-
 # Age-standardized mortality (Both sex, coded as SEX = 3)
 MortStand_bothsex <- DeathCount %>%
   aggregate(COUNT ~ YEAR + MOI + AGP, sum) %>%

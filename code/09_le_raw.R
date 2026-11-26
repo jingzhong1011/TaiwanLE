@@ -49,7 +49,7 @@ fwrite(LEraw, "output/LEraw.csv")
 ###############################
 ### Modelled vs observed LE ###
 ###############################
-# Pearson r in the Discussion (Supplementary Figure S7)
+# Pearson r in the Results (Supplementary Fig. S5)
 if(file.exists("output/LEsmoothed_mean.csv")){
   cmp <- merge(fread("output/LEsmoothed_mean.csv")[, .(YEAR, SEX, MOI, model = e0_mean)],
                e0[, .(YEAR, SEX, MOI, observed = ex)],

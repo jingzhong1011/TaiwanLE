@@ -7,8 +7,9 @@
   (`MOI`) after excluding the offshore counties (Kinmen, Lienchiang); this must
   match the township order in `DeathCount_v5.csv`.
 - `MOI_ZH.csv` — township code (`MOI`, 8-digit Ministry of the Interior code),
-  Chinese county + township name. **Big5 encoded** (read with
-  `fileEncoding = "BIG-5"`).
+  Chinese county + township name, and `Indi` (0 = non-indigenous township,
+  1 = mountain indigenous township, 2 = plains indigenous township).
+  **Big5 encoded** (read with `fileEncoding = "BIG-5"`).
 
 ## Restricted files (`data/restricted/`, not included)
 
